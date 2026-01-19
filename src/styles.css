@@ -1,0 +1,207 @@
+/* =========================
+   Pulsera 20mm x 292mm (tamaño real)
+   Ventana blanca: 153mm → 255mm
+   ========================= */
+
+:root{
+  /* Tamaño físico */
+  --band-w: 12mm;
+  --band-h: 292mm;
+
+  /* Ventana blanca (medidos desde el tope) */
+  --white-start: 5mm;
+  --white-end:   180mm;
+
+  /* Stripes verdes fuera de la ventana */
+  --stripe-color: #16a34a;   /* verde */
+  --stripe-w: 1.6mm;
+  --stripe-gap: 1.2mm;
+  --stripe-side-pad: 1.2mm;  /* margen blanco lateral */
+
+  /* Dimensiones de código (se mantienen) */
+  --bc-w: 12mm;
+  --bc-h: 120mm;
+
+  /* Tipografía */
+  --ink: #0c0d0e;
+  --muted: #6c757d;
+
+  /* Escala SOLO para preview (no afecta impresión) */
+  --preview-scale: .5;
+
+  --txt-top-inset: 130mm;   /* texto más cerca del inicio de la ventana */
+  --bc-top-inset:  100mm;  /* barcode un poco más abajo del texto */
+
+  /* Tamaños para PREVIEW (pantalla) */
+  --text-size: 13.5px;     /* antes 11px */
+  --name-size: 15.5px;
+
+  /* Tamaños para IMPRESIÓN */
+  --text-size-print: 18px; /* antes 16px */
+  --name-size-print: 20px;
+}
+
+/* ========== PREVIEW ========== */
+.preview-stage{
+  display:flex; justify-content:center;
+  padding:1.25rem; background:#fff; border-radius:.75rem;
+  box-shadow:0 12px 30px rgba(16,24,40,.06);
+}
+
+/* Cuerpo de la banda */
+.band{
+  position:relative;
+  width:var(--band-w); height:var(--band-h);
+  color:var(--ink); overflow:hidden;
+  border-radius:.25cm; border:2px dashed rgba(67,56,202,.35);
+  box-shadow:0 12px 24px rgba(17,24,39,.08);
+  /* Fondo por capas:
+     1) máscara blanca en el tramo [white-start, white-end]
+     2) stripes verdes en todo el alto
+     3) base blanca */
+  background:
+    linear-gradient(to bottom,
+      transparent 0 var(--white-start),
+      #fff var(--white-start) var(--white-end),
+      transparent var(--white-end) 100%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(var(--stripe-side-pad)),
+      #fff calc(var(--stripe-side-pad)) calc(var(--stripe-side-pad) + var(--stripe-gap)),
+      var(--stripe-color) calc(var(--stripe-side-pad) + var(--stripe-gap)) calc(var(--stripe-side-pad) + var(--stripe-gap) + var(--stripe-w))
+    ),
+    #fff;
+  background-clip: padding-box;
+}
+
+/* Marcas decorativas (solo preview; podés eliminarlas) */
+.perfs{ position:absolute; left:.12cm; right:.12cm; height:.12cm;
+  background:repeating-linear-gradient(90deg,transparent 0 .25cm, rgba(0,0,0,.18) .25cm .26cm);
+  opacity:.35; border-radius:999px; z-index:1;
+}
+.perf-top{ top:.18cm; }
+.perf-bottom{ bottom:.18cm; }
+
+/* === Layout: barcode abajo-izq y texto abajo-der, dentro de la ventana blanca === */
+
+/* Distancias útiles medidas desde el borde inferior de la banda */
+:root{
+  --white-bottom: calc(var(--band-h) - var(--white-end)); /* offset inferior de la ventana */
+}
+
+/* Bloque del código de barras */
+.band.layout-bl .barcode-block{
+  position:absolute;
+  left: 1.5mm;
+  /* bottom: calc(var(--white-bottom) + 8mm); /* 8mm hacia adentro de la ventana */
+  top: calc(var(--white-start) + var(--bc-top-inset));
+  /* elimina cualquier 'bottom' previo */
+  bottom: auto !important;
+  width: var(--bc-w) !important;
+  height: var(--bc-h) !important;
+  display:flex; align-items:center; justify-content:center; z-index:2;
+}
+.band.layout-bl .barcode-block .code-img{ width:100%; height:100%; display:block; }
+
+/* Texto rotado 90°, anclado dentro de la ventana blanca */
+.band.layout-bl .vertical-text{
+  position:absolute;
+  right: 2.6mm;
+  /* ⬇️ anclado arriba dentro de la ventana blanca */
+  top: calc(var(--white-start) + var(--txt-top-inset));
+  /* elimina cualquier 'bottom' previo */
+  bottom: auto !important;
+
+  transform: rotate(90deg);
+  /* al anclar arriba, conviene este origen para que no "salte" */
+  transform-origin: top right;
+
+  white-space: nowrap;
+  display:flex; align-items:center; gap: 3mm;
+  font-family: "Roboto Condensed", Arial, sans-serif;
+  font-size: 11px; line-height:1.2; letter-spacing:.03em;
+  z-index:1;
+
+  font-size: var(--text-size);
+  line-height: 1.25;
+}
+
+.band.layout-bl .vertical-text .name{ 
+  font-weight: 900;
+  letter-spacing: .06em;
+  font-size: var(--name-size);
+}
+
+/* ===== Preview scaling ===== */
+.band-viewport{ position:relative;
+  width: calc(var(--band-w) * var(--preview-scale));
+  height: calc(var(--band-h) * var(--preview-scale));
+  overflow:visible;
+}
+.band-viewport .band{
+  position:absolute; inset:0;
+  transform: scale(var(--preview-scale));
+  transform-origin: top center;
+}
+
+/* ===== App layout (pantalla) – sin cambios relevantes ===== */
+.app-shell{ display:flex; gap:1rem; }
+.app-aside{ width:280px; position:sticky; top:16px; height: calc(100vh - 32px); }
+.app-main{ flex:1; }
+:root { --topbar-h: 56px; }
+html, body, #root { height:100%; }
+.app-wrap{ min-height:100%; display:flex; flex-direction:column; }
+.topbar{ position:sticky; top:0; z-index:1020; background:#fff; padding:.75rem 0; }
+.card.h-100 > .card-body{ height:100%; display:flex; flex-direction:column; }
+.preview-card .preview-stage{ flex:1; display:flex; align-items:center; justify-content:center; }
+.band-viewport{ width:100%; height:100%; min-height:420px; }
+@media (max-width: 991.98px){ .app-aside{ display:none; } }
+
+/* =========================
+   IMPRESIÓN – TAMAÑO REAL
+   ========================= */
+@media print{
+  .no-print{ display:none !important; }
+
+  /* Hoja física exacta */
+  @page { size: 20mm 292mm; margin: 0; }
+
+  html, body{
+    margin:0; padding:0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    background:#fff !important;
+  }
+
+  /* Mostrar solo la banda */
+  body *{ visibility:hidden !important; }
+  #band-print, #band-print *{ visibility:visible !important; }
+
+  /* Centrar la banda en la página */
+  #band-print{
+    position:fixed !important; inset:0 !important; margin:auto !important;
+    width: var(--band-w) !important;
+    height: var(--band-h) !important;
+    transform:none !important;
+    background:#fff !important;
+    box-shadow:none !important;
+    border:0 !important;
+  }
+
+  /* Sin escalas de preview */
+  .band{ transform:none !important; }
+  .band-viewport{ width:auto; height:auto; }
+
+  /* Perforaciones no se imprimen */
+  .perfs{ display:none !important; }
+}
+
+@media print {
+  .band .vertical-text{
+    font-size: var(--text-size-print) !important;
+    line-height: 1.3 !important;
+  }
+  .band .vertical-text .name{
+    font-size: var(--name-size-print) !important;
+  }
+}
